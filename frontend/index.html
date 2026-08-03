@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CongTracker — Financial Intelligence Platform</title>
+  <meta name="description" content="Track US Congress trades, CEO insiders, Trump network, hedge fund 13F holdings, sovereign wealth funds, legislation, Fed policy & geopolitical events." />
+  <meta name="theme-color" content="#030712" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- ── Left Fixed Sidebar ────────────────────────── -->
+  <aside class="sidebar">
+    <a class="sidebar-brand" href="#" onclick="navigateTo('feed')">
+      <div class="brand-logo">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0H9m4 0h2" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">CongTracker</div>
+        <div class="brand-sub">Financial Intelligence</div>
+      </div>
+    </a>
+
+    <div class="sidebar-menu-label">Main Navigation</div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" id="nav-feed" onclick="navigateTo('feed')">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        <span>Live Trades</span>
+      </button>
+
+      <button class="nav-item" id="nav-politicians" onclick="navigateTo('politicians')">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span>Politicians</span>
+      </button>
+
+      <button class="nav-item" id="nav-ceos" onclick="navigateTo('ceos')">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        <span>CEO Insiders</span>
+      </button>
+
+      <button class="nav-item" id="nav-trump" onclick="navigateTo('trump')">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        <span>Trump Circle</span>
+      </button>
+
+      <button class="nav-item" id="nav-smartmoney" onclick="navigateTo('smartmoney')">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Smart Money</span>
+      </button>
+
+      <div class="sidebar-menu-label" style="margin-top:20px">Analytics & Context</div>
+
+      <button class="nav-item" id="nav-events" onclick="navigateTo('events')">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        <span>Global Events</span>
+      </button>
+
+      <button class="nav-item" id="nav-alerts" onclick="navigateTo('alerts')">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span>Alerts & Conflicts</span>
+      </button>
+
+      <button class="nav-item" id="nav-leaderboard" onclick="navigateTo('leaderboard')">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span>Leaderboard</span>
+      </button>
+
+      <button class="nav-item" id="nav-watchlist" onclick="navigateTo('watchlist')">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+        <span>Watchlist</span>
+      </button>
+
+      <button class="nav-item" id="nav-analytics" onclick="navigateTo('analytics')">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span>Analytics</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sync-status-pill">
+        <div class="pulse-dot"></div>
+        <span id="sync-time">Syncing…</span>
+      </div>
+      <button class="btn-action btn-sidebar-refresh" id="refresh-btn" onclick="triggerRefresh()">
+        <svg id="refresh-icon" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        Refresh Data
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main Content Area ────────────────────────── -->
+  <main class="main-content">
+
+    <!-- ═══════════════════════════════════ LIVE FEED ═════ -->
+    <section id="page-feed" class="page-section active">
+      <div class="section-header">
+        <div>
+          <div class="title-badge">Real-Time Disclosures</div>
+          <h1 class="section-title">Congressional Trade Stream</h1>
+          <p class="section-subtitle">Periodic Transaction Reports (PTRs) filed under the STOCK Act</p>
+        </div>
+        <div class="chamber-toggle">
+          <button class="chamber-btn active" id="cb-all" onclick="setFeedChamber('all')">All Chambers</button>
+          <button class="chamber-btn" id="cb-house" onclick="setFeedChamber('House')">House</button>
+          <button class="chamber-btn" id="cb-senate" onclick="setFeedChamber('Senate')">Senate</button>
+        </div>
+      </div>
+
+      <!-- Key Metrics Banner -->
+      <div class="stats-banner" id="stats-banner">
+        <div class="metric-card blue">
+          <div class="metric-header"><span class="metric-label">Total Trades</span></div>
+          <div class="metric-value" id="stat-total">—</div>
+          <div class="metric-sub">Across House &amp; Senate</div>
+        </div>
+        <div class="metric-card green">
+          <div class="metric-header"><span class="metric-label">Purchases</span></div>
+          <div class="metric-value" id="stat-buys">—</div>
+          <div class="metric-sub">Disclosed buy orders</div>
+        </div>
+        <div class="metric-card red">
+          <div class="metric-header"><span class="metric-label">Sales</span></div>
+          <div class="metric-value" id="stat-sells">—</div>
+          <div class="metric-sub">Disclosed sell orders</div>
+        </div>
+        <div class="metric-card amber">
+          <div class="metric-header"><span class="metric-label">Late Disclosures</span></div>
+          <div class="metric-value" id="stat-late">—</div>
+          <div class="metric-sub">&gt;45 days post-transaction</div>
+        </div>
+        <div class="metric-card violet">
+          <div class="metric-header"><span class="metric-label">Active Members</span></div>
+          <div class="metric-value" id="stat-politicians">—</div>
+          <div class="metric-sub">Members with trades</div>
+        </div>
+        <div class="metric-card cyan">
+          <div class="metric-header"><span class="metric-label">Max Est. Volume</span></div>
+          <div class="metric-value" id="stat-value" style="font-size:1.6rem">—</div>
+          <div class="metric-sub">Upper disclosure bound</div>
+        </div>
+      </div>
+
+      <!-- Filters Bar -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <input class="filter-input" id="filter-politician" type="text" placeholder="Search politician name…" oninput="debounce(loadFeed, 350)()" />
+        </div>
+        <div class="filter-group" style="max-width:180px">
+          <input class="filter-input" id="filter-ticker" type="text" placeholder="Ticker (NVDA…)" oninput="debounce(loadFeed, 350)()" />
+        </div>
+        <div class="filter-group" style="max-width:180px">
+          <select class="filter-select" id="filter-type" onchange="loadFeed()">
+            <option value="">All Trade Types</option>
+            <option value="purchase">Purchase</option>
+            <option value="sale">Sale</option>
+            <option value="exchange">Exchange</option>
+          </select>
+        </div>
+        <div class="filter-group" style="max-width:200px">
+          <select class="filter-select" id="filter-late" onchange="loadFeed()">
+            <option value="">All Disclosures</option>
+            <option value="late">Late Only (&gt;45 days)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="feed-container">
+        <div class="loading-box"><div class="spinner-ring"></div><div class="loading-msg">Fetching live disclosure stream…</div></div>
+      </div>
+      <div class="pagination-wrap" id="feed-pagination"></div>
+    </section>
+
+    <!-- ═══════════════════════════════ POLITICIANS ═════ -->
+    <section id="page-politicians" class="page-section">
+      <div class="section-header">
+        <div>
+          <div class="title-badge">Member Directory</div>
+          <h1 class="section-title">Congressional Profiles</h1>
+          <p class="section-subtitle">Track trade frequency, committee assignments, and asset disclosures by member of Congress</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-group">
+          <input class="filter-input" id="pol-search" type="text" placeholder="Search politician by name…" oninput="debounce(loadPoliticians, 350)()" />
+        </div>
+        <div class="filter-group" style="max-width:200px">
+          <select class="filter-select" id="pol-chamber" onchange="loadPoliticians()">
+            <option value="">All Chambers</option>
+            <option value="House">House of Representatives</option>
+            <option value="Senate">United States Senate</option>
+          </select>
+        </div>
+        <div class="filter-group" style="max-width:180px">
+          <select class="filter-select" id="pol-party" onchange="loadPoliticians()">
+            <option value="">All Parties</option>
+            <option value="D">Democrat</option>
+            <option value="R">Republican</option>
+            <option value="I">Independent</option>
+          </select>
+        </div>
+      </div>
+      <div id="politicians-container">
+        <div class="loading-box"><div class="spinner-ring"></div><div class="loading-msg">Loading member profiles…</div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════ CEO INSIDERS ═════ -->
+    <section id="page-ceos" class="page-section">
+      <div class="section-header">
+        <div>
+          <div class="title-badge">SEC Form 4 Tracking</div>
+          <h1 class="section-title">Corporate CEOs &amp; Executive Insider Trades</h1>
+          <p class="section-subtitle">Real-time Form 4 disclosures by tech founders, billionaire CEOs, and corporate executives</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-group">
+          <input class="filter-input" id="ceo-search" type="text" placeholder="Search CEO name or company…" oninput="debounce(loadCEOs, 350)()" />
+        </div>
+        <div class="filter-group" style="max-width:180px">
+          <input class="filter-input" id="ceo-ticker" type="text" placeholder="Ticker (NVDA, TSLA…)" oninput="debounce(loadCEOs, 350)()" />
+        </div>
+        <div class="filter-group" style="max-width:200px">
+          <select class="filter-select" id="ceo-type" onchange="loadCEOs()">
+            <option value="">All Transactions</option>
+            <option value="purchase">Direct CEO Buys Only</option>
+            <option value="sale">CEO Stock Sales</option>
+          </select>
+        </div>
+      </div>
+      <div id="ceo-container">
+        <div class="loading-box"><div class="spinner-ring"></div><div class="loading-msg">Loading CEO Form 4 disclosures…</div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════ TRUMP INNER CIRCLE ═════ -->
+    <section id="page-trump" class="page-section">
+      <div class="section-header">
+        <div>
+          <div class="title-badge">Executive Network &amp; Allies</div>
+          <h1 class="section-title">Trump Inner Circle &amp; Ally Disclosures</h1>
+          <p class="section-subtitle">Financial transactions: DJT equity, crypto projects, real estate, DOGE investments</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-group">
+          <input class="filter-input" id="trump-search" type="text" placeholder="Search member (Trump, Kushner, Musk, Lutnick…)" oninput="debounce(loadTrumpNetwork, 350)()" />
+        </div>
+        <div class="filter-group" style="max-width:260px">
+          <select class="filter-select" id="trump-role" onchange="loadTrumpNetwork()">
+            <option value="">All Inner Circle Groups</option>
+            <option value="Family">Family &amp; Trump Org</option>
+            <option value="Government/DOGE">DOGE &amp; Gov Advisors</option>
+            <option value="CEO/Donor/Ally">Wall St &amp; CEO Allies</option>
+          </select>
+        </div>
+      </div>
+      <div id="trump-container">
+        <div class="loading-box"><div class="spinner-ring"></div><div class="loading-msg">Loading Trump network disclosures…</div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════ SMART MONEY ═════ -->
+    <section id="page-smartmoney" class="page-section">
+      <div class="section-header">
+        <div>
+          <div class="title-badge">Institutional Intelligence</div>
+          <h1 class="section-title">Smart Money — Hedge Funds &amp; Sovereign Wealth</h1>
+          <p class="section-subtitle">SEC 13F filings from top hedge funds and sovereign wealth fund allocation shifts</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-group" style="max-width:260px">
+          <select class="filter-select" id="smart-view" onchange="loadSmartMoney()">
+            <option value="hedge_funds">Hedge Fund 13F Holdings</option>
+            <option value="sovereign">Sovereign Wealth Funds</option>
+            <option value="top_holdings">Most Popular Stocks (Cross-Fund)</option>
+          </select>
+        </div>
+      </div>
+      <div id="smartmoney-container">
+        <div class="loading-box"><div class="spinner-ring"></div><div class="loading-msg">Loading institutional data…</div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════ GLOBAL EVENTS ═════ -->
+    <section id="page-events" class="page-section">
+      <div class="section-header">
+        <div>
+          <div class="title-badge">Macro Context</div>
+          <h1 class="section-title">Global Events &amp; Policy Timeline</h1>
+          <p class="section-subtitle">Legislation, Federal Reserve policy decisions, and geopolitical events that move markets</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-group" style="max-width:260px">
+          <select class="filter-select" id="event-type" onchange="loadEvents()">
+            <option value="legislation">Legislation &amp; Bills</option>
+            <option value="fed">Federal Reserve Policy</option>
+            <option value="geopolitical">Geopolitical Events</option>
+          </select>
+        </div>
+      </div>
+      <div id="events-container">
+        <div class="loading-box"><div class="spinner-ring"></div><div class="loading-msg">Loading events timeline…</div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════ SUSPICION ALERTS ═════ -->
+    <section id="page-alerts" class="page-section">
+      <div class="section-header">
+        <div>
+          <div class="title-badge">Conflict Detection</div>
+          <h1 class="section-title">Suspicion Alerts &amp; Lobbying Conflicts</h1>
+          <p class="section-subtitle">Trades flagged by committee alignment, late disclosure, size, lobbying correlation, and options leverage</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-group" style="max-width:260px">
+          <select class="filter-select" id="alert-view" onchange="loadAlerts()">
+            <option value="suspicion">High Suspicion Trades (Score ≥ 30)</option>
+            <option value="lobbying">Lobbying Trade Conflicts</option>
+          </select>
+        </div>
+      </div>
+      <div id="alerts-container">
+        <div class="loading-box"><div class="spinner-ring"></div><div class="loading-msg">Scanning for suspicious patterns…</div></div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════ LEADERBOARD ═════ -->
+    <section id="page-leaderboard" class="page-section">
+      <div class="section-header">
+        <div>
+          <div class="title-badge">Trading Activity Rankings</div>
+          <h1 class="section-title">Top Congressional Traders</h1>
+          <p class="section-subtitle">Ranked by total number of STOCK Act periodic disclosures</p>
+        </div>
+      </div>
+      <div id="leaderboard-container">
+        <div class="loading-box"><div class="spinner-ring"></div><div class="loading-msg">Calculating leaderboard rankings…</div></div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════ WATCHLIST ══════ -->
+    <section id="page-watchlist" class="page-section">
+      <div class="section-header">
+        <div>
+          <div class="title-badge">Congressional Portfolio</div>
+          <h1 class="section-title">Most Traded Stocks</h1>
+          <p class="section-subtitle">Companies most frequently bought or sold by politicians</p>
+        </div>
+      </div>
+      <div id="watchlist-container">
+        <div class="loading-box"><div class="spinner-ring"></div><div class="loading-msg">Loading stock watchlist…</div></div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════ ANALYTICS ══════ -->
+    <section id="page-analytics" class="page-section">
+      <div class="section-header">
+        <div>
+          <div class="title-badge">Data Insights</div>
+          <h1 class="section-title">Disclosure Analytics</h1>
+          <p class="section-subtitle">Buy/sell ratios, sector heatmap, volume distributions, and compliance</p>
+        </div>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <div class="chart-card-header"><div class="chart-card-title">Buy vs Sell Order Ratio</div></div>
+          <div class="chart-wrapper"><canvas id="chart-buy-sell"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header"><div class="chart-card-title">Top 10 Most Traded Securities</div></div>
+          <div class="chart-wrapper"><canvas id="chart-top-tickers"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header"><div class="chart-card-title">House vs Senate Volume</div></div>
+          <div class="chart-wrapper"><canvas id="chart-chamber"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header"><div class="chart-card-title">STOCK Act Timeliness Compliance</div></div>
+          <div class="chart-wrapper"><canvas id="chart-late"></canvas></div>
+        </div>
+        <div class="chart-card" style="grid-column: span 2">
+          <div class="chart-card-header"><div class="chart-card-title">Sector Capital Flow Heatmap</div></div>
+          <div id="sector-heatmap-container" style="padding:16px">
+            <div class="loading-box"><div class="spinner-ring"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Politician Detail Modal -->
+  <div class="modal-overlay" id="pol-modal" onclick="closeModal(event)">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="pol-header" id="modal-pol-header" style="margin-bottom:0"></div>
+        <button class="modal-close" onclick="closeModalDirect()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-metrics-grid" id="modal-stats-row"></div>
+        <div style="margin-bottom:24px">
+          <div class="chart-card-title" style="margin-bottom:12px">Top Traded Symbols</div>
+          <div id="modal-tickers" class="watchlist-grid" style="grid-template-columns: repeat(auto-fill, minmax(110px,1fr))"></div>
+        </div>
+        <div class="chart-card-title" style="margin-bottom:14px">Recent Disclosure History</div>
+        <div id="modal-trades" class="trade-feed"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
